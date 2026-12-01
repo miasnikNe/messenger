@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Чат</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+
+.chat-container{
+    width:900px;
+    max-width:95%;
+    height:80vh;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(15px);
+    border-radius:25px;
+    overflow:hidden;
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+    display:flex;
+    flex-direction:column;
+}
+
+.chat-header{
+    height:80px;
+    border-radius: 30px;
+    display:flex;
+    align-items:center;
+    padding:20px;
+    background:rgba(255,255,255,.1);
+    border-bottom:1px solid rgba(255,255,255,.15);
+    color:white;
+}
+
+.chat-avatar{
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid white;
+    margin-right:15px;
+}
+
+.chat-header h2{
+    font-size:22px;
+}
+
+.messages{
+    flex:1;
+    overflow-y:auto;
+    padding:25px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.message{
+    max-width:30%;
+    padding:14px 18px;
+    border-radius:18px;
+    animation:messageIn .25s ease;
+    position:relative;
+}
+
+.my-message{
+    align-self:flex-end;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    color:white;
+}
+
+.other-message{
+    background:rgba(255,255,255,0.15);
+    color:white;
+}
+
+.message-time{
+    font-size:11px;
+    opacity:.7;
+    margin-top:5px;
+}
+
+.reaction-buttons{
+    margin-top:5px;
+    display:flex;
+    gap:5px;
+}
+
+.reaction-buttons button{
+    background:transparent;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+    opacity:.7;
+    transition:.2s;
+}
+
+.reaction-buttons button:hover{
+    opacity:1;
+    transform:scale(1.2);
+}
+
+.reactions{
+    margin-top:5px;
+    font-size:14px;
+}
+
+.chat-input{
+    padding:20px;
+    background:rgba(255,255,255,.08);
+    border-top:1px solid rgba(255,255,255,.15);
+    display:flex;
+    gap:10px;
+}
+
+.chat-input input{
+    flex:1;
+    margin:0;
+    border:none;
+    outline:none;
+    border-radius:15px;
+    padding:15px;
+}
+
+.chat-input button{
+    width:140px;
+    margin:0;
+}
+body{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+/* ===== SCROLLBAR ДЛЯ ЧАТА ===== */
+.messages::-webkit-scrollbar {
+    width: 8px;
+}
+
+.messages::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+    border-radius: 10px;
+}
+
+.messages::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    border-radius: 10px;
+}
+
+.messages::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+.messages{
+    scroll-behavior: smooth;
+}
+@keyframes messageIn{
+    from{opacity:0;transform:translateY(10px);}
+    to{opacity:1;transform:translateY(0);}
+}
+.chat-container{
+    margin: 0 auto;
+}
+/* MOBILE FIRST */
+
+body{
+    margin:0;
+    padding:0;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    min-height:100vh;
+    overflow:hidden;
+}
+
+.chat-container{
+    width:100%;
+    height:100vh;
+    border-radius:0;
+    display:flex;
+    flex-direction:column;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(15px);
+}
+
+.chat-header{
+    min-height:70px;
+    padding:12px;
+}
+
+.chat-avatar{
+    width:45px;
+    height:45px;
+    margin-right:10px;
+}
+
+.chat-header h2{
+    font-size:18px;
+    margin:0;
+}
+
+.messages{
+    flex:1;
+    padding:12px;
+    gap:10px;
+}
+
+.message{
+    max-width:85%;
+    padding:12px;
+    font-size:14px;
+    word-break:break-word;
+}
+
+
+
+/* поле ввода */
+.chat-input input{
+    flex:1;
+
+    height:48px;
+
+    border:none;
+    outline:none;
+
+    background:#ffffff;
+
+    padding:0 18px;
+
+    font-size:15px;
+
+    border-radius:24px;
+
+    box-shadow:
+        0 2px 10px rgba(0,0,0,.08);
+
+    margin:0;
+}
+
+.chat-input input::placeholder{
+    color:#94a3b8;
+    font-size:15px;
+}
+
+/* кнопка отправки */
+
+/* кнопка звонка */
+.chat-input{
+    display:flex;
+    align-items:center;
+    gap:4px;
+
+    padding:8px 12px;
+
+    background:transparent;
+    border:none;
+}
+
+.chat-input input{
+    width:70%;
+    flex:none;
+
+    height:48px;
+
+    border:none;
+    outline:none;
+
+    border-radius:24px;
+
+    padding:0 18px;
+
+    font-size:15px;
+
+    background:white;
+
+    margin:0;
+}
+
+.chat-input input::placeholder{
+    color:#94a3b8;
+}
+
+#sendBtn,
+#callBtn{
+    width:36px;
+    height:36px;
+
+    border:none;
+    background:none;
+
+    padding:0;
+    margin:0;
+
+    cursor:pointer;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:22px;
+}
+
+#sendBtn:hover,
+#callBtn:hover{
+    transform:scale(1.08);
+}
+.chat-input{
+    display:flex;
+    align-items:center;
+    gap:2px;
+    padding:8px 12px;
+}
+
+.chat-input input{
+    width:calc(100% - 70px);
+    height:48px;
+
+    border:none;
+    outline:none;
+
+    border-radius:24px;
+
+    padding:0 18px;
+
+    background:white;
+
+    font-size:15px;
+}
+
+#sendBtn,
+#callBtn{
+    width:32px;
+    height:32px;
+
+    border:none;
+    background:none;
+
+    padding:0;
+    margin:0;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    cursor:pointer;
+
+    font-size:22px;
+
+    flex-shrink:0;
+}
+
+.header{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    z-index:999;
+}
+
+.chat-container{
+    margin-top:70px;
+    border-radius: 30px;
+    height:calc(100vh - 70px);
+}
+.btn-icon{
+    display:none;
+}
+
+/* Телефоны и планшеты */
+@media (max-width:1024px){
+
+    .btn-text{
+        display:none;
+    }
+
+    .btn-icon{
+        display:block;
+        font-size:22px;
+    }
+
+    #sendBtn{
+        width:55px;
+        min-width:55px;
+        padding:0;
+    }
+
+    #callBtn{
+        width:55px;
+        min-width:55px;
+        padding:0;
+    }
+
+    .chat-input input{
+        flex:1;
+    }
+}
+
+/* ПК */
+@media (min-width:1025px){
+
+    .btn-text{
+        display:block;
+    }
+
+    .btn-icon{
+        display:none;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+<header class="header">
+
+    <div class="logo">
+        <div class="logo-mark">⚡</div>
+        <span>PEWEE</span>
+    </div>
+
+    <button class="burger" id="burger">☰</button>
+
+    <nav class="menu" id="menu">
+
+        <a href="/home">Главная</a>
+        <a href="/profile">Профиль</a>
+        <a href="#">Настройки</a>
+        <a href="/logout" class="logout">Выйти</a>
+
+    </nav>
+
+</header>
+<div class="chat-container">
+
+    <div class="chat-header">
+        <img src="{{ url_for('static', filename='avatars/' + other_user.avatar) }}"
+             class="chat-avatar">
+
+        <h2>{{ other_user.username }}</h2>
+    </div>
+
+    <div class="messages">
+
+        {% for msg in messages %}
+
+            <div class="message {% if msg.sender_id == session['user_id'] %}my-message{% else %}other-message{% endif %}"
+                 id="msg-{{ msg.id }}">
+
+                <div class="text">
+                    {{ msg.text }}
+                </div>
+
+                <div class="reactions" id="reactions-{{ msg.id }}"></div>
+
+               
+                <div class="message-time">
+    {{ msg.created_at.strftime('%d.%m.%Y %H:%M') }}
+</div>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <form class="chat-input"
+          method="POST"
+          action="/send_message/{{ other_user.username }}">
+
+        <input type="text"
+               name="message"
+               placeholder="Введите сообщение..."
+               required>
+
+        <button type="submit" id="sendBtn">
+    <svg viewBox="0 0 24 24" width="22" height="22">
+        <path fill="currentColor"
+        d="M21.8 2.2L2.9 9.4c-1.3.5-1.3 1.4-.2 1.8l4.8 1.5 11.1-7c.5-.3.9-.1.5.2l-9 8.1-.3 5.2c.5 0 .8-.2 1.1-.5l2.3-2.2 4.8 3.5c.9.5 1.5.2 1.8-.8l3.4-16c.4-1.2-.4-1.8-1.3-1.4z"/>
+    </svg>
+</button>
+
+<button id="callBtn" type="button">
+    📞
+</button>
+    </form>
+    
+
+<!-- <video id="localVideo" autoplay muted></video>
+<video id="remoteVideo" autoplay></video> -->
+
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+    const burger = document.getElementById("burger");
+const menu = document.getElementById("menu");
+
+burger.addEventListener("click", () => {
+    menu.classList.toggle("active");
+});
+const socket = io();
+
+/* отправка реакции */
+function react(messageId, emoji) {
+    socket.emit("add_reaction", {
+        message_id: messageId,
+        emoji: emoji
+    });
+}
+
+/* получение реакции */
+socket.on("reaction_added", function(data) {
+
+    const box = document.getElementById(
+        "reactions-" + data.message_id
+    );
+
+    box.innerHTML = data.emoji;
+
+});
+socket.emit("send_message", {
+    text: message,
+    receiver: username
+});
+const localVideo = document.getElementById("localVideo");
+
+let localStream;
+
+async function startCall() {
+
+    localStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: true
+    });
+
+    localVideo.srcObject = localStream;
+    const offer = await peer.createOffer();
+await peer.setLocalDescription(offer);
+const peer = new RTCPeerConnection({
+    iceServers: [
+        {
+            urls: "stun:stun.l.google.com:19302"
+        }
+    ]
+});
+
+}
+
+document
+    .getElementById("callBtn")
+    .addEventListener("click", startCall);
+    const peer = new RTCPeerConnection();
+    localStream.getTracks().forEach(track => {
+    peer.addTrack(track, localStream);
+    const peer = new RTCPeerConnection();
+    localStream.getTracks().forEach(track => {
+    peer.addTrack(track, localStream);
+});
+
+socket.emit("offer", offer);
+
+});
+</script>
+
+</body>
+</html>

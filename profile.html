@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>Профиль</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<style>
+
+/* центрирование как на главной */
+
+body{
+
+    margin:0;
+
+    height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background: linear-gradient(135deg,#4f46e5,#7c3aed);
+
+}
+
+/* чтобы карточка не прилипала к header */
+
+.profile-wrapper{
+
+    margin-top:100px;
+
+    display:flex;
+
+    justify-content:center;
+
+    width:100%;
+
+}
+.profile-status{
+    margin-top:10px;
+    text-align:center;
+}
+
+.online-status{
+    color:#22c55e;
+    font-weight:bold;
+}
+
+.offline-status{
+    color:#94a3b8;
+    font-weight:bold;
+}
+.upload-btn{
+    display:block;
+
+    width:100%;
+
+    padding:14px;
+
+    margin-top:15px;
+
+    text-align:center;
+
+    border-radius:12px;
+
+    cursor:pointer;
+
+    color:white;
+
+    font-weight:600;
+
+    background:linear-gradient(
+        135deg,
+        #4f46e5,
+        #7c3aed
+    );
+
+    transition:.25s;
+}
+
+.upload-btn:hover{
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 10px 25px rgba(79,70,229,.35);
+}
+.upload-btn{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    width:100%;
+    height:50px;
+
+    margin-top:15px;
+
+    border-radius:12px;
+
+    background:linear-gradient(
+        135deg,
+        #4f46e5,
+        #7c3aed
+    );
+
+    color:white;
+    font-weight:600;
+    font-size:16px;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+.upload-btn:hover{
+    transform:translateY(-2px);
+
+    box-shadow:
+        0 10px 25px rgba(79,70,229,.35);
+}
+
+.profile-avatar{
+    width:120px !important;
+    height:120px !important;
+    border-radius:50%;
+    object-fit:cover;
+    display:block;
+    margin:0 auto 15px auto;
+}
+.modal-overlay{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.modal{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    width:300px;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+}
+
+.modal input{
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+}
+
+.modal-buttons{
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.modal-buttons button{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+#saveUsernameBtn{
+    background:#4f46e5;
+    color:white;
+}
+
+#closeModalBtn{
+    background:#e5e7eb;
+}
+</style>
+
+</head>
+
+<body>
+    <div id="modalOverlay" class="modal-overlay">
+    <div class="modal">
+        <h3>Сменить логин</h3>
+
+        <input type="text" id="newUsernameInput" placeholder="Введите новый логин">
+
+        <div class="modal-buttons">
+            <button id="saveUsernameBtn">Сохранить</button>
+            <button id="closeModalBtn">Отмена</button>
+        </div>
+    </div>
+</div>
+<header class="header">
+
+    <div class="logo">
+
+        <div class="logo-mark">⚡</div>
+
+        <span>PEWEE</span>
+
+    </div>
+
+    <nav class="menu">
+
+        <a href="/home">Главная</a>
+
+        <a href="/profile">Профиль</a>
+
+        <a href="/logout" class="logout">Выйти</a>
+
+    </nav>
+
+</header>
+
+<div style="margin-top:120px; display:flex; justify-content:center;">
+
+<div class="card">
+
+    <h1>Профиль</h1>
+
+    <!-- AVATAR -->
+
+    <div style="text-align:center;">
+
+<img
+    src="{{ url_for('static', filename='avatars/' + user.avatar) }}"
+    class="profile-avatar">
+    </div>
+
+    <p style="text-align:center;">
+
+        <b>{{ user.username }}</b>
+<div class="profile-status">
+
+    {% if user.is_online %}
+
+        <span class="online-status">
+            🟢 В сети
+        </span>
+
+    {% else %}
+
+        {% if user.last_seen %}
+
+            <span class="offline-status">
+                ⚫ Был(а): {{ user.last_seen.strftime('%d.%m.%Y %H:%M') }}
+            </span>
+
+        {% else %}
+
+            <span class="offline-status">
+                ⚫ Не был(а) в сети
+            </span>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+    </p>
+
+    <hr>
+
+    <!-- CHANGE USERNAME -->
+
+    <button type="button" id="changeUsernameBtn" class="upload-btn">
+    ✏️ Сменить логин
+</button>
+
+    <hr>
+
+    <!-- CHANGE AVATAR -->
+
+  <form action="/upload_avatar"
+      method="POST"
+      enctype="multipart/form-data">
+
+    <label for="avatarInput" class="upload-btn">
+        📷 Выбрать фото
+    </label>
+
+    <input
+        type="file"
+        id="avatarInput"
+        name="avatar"
+        accept="image/*"
+        style="display:none;">
+
+</form>
+
+</div>
+
+</div>
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+
+<script>
+
+const burger = document.getElementById("burger");
+
+const menu = document.getElementById("menu");
+
+// burger.addEventListener("click", () => {
+
+//     menu.classList.toggle("active");
+
+// });
+
+   const socket = io();
+   
+   document
+.getElementById("avatarInput")
+.addEventListener("change", function(){
+
+    if(this.files.length > 0){
+        this.form.submit();
+    }
+
+});
+const modal = document.getElementById("modalOverlay");
+const openBtn = document.getElementById("changeUsernameBtn");
+const closeBtn = document.getElementById("closeModalBtn");
+const saveBtn = document.getElementById("saveUsernameBtn");
+const input = document.getElementById("newUsernameInput");
+
+// открыть
+openBtn.addEventListener("click", () => {
+    modal.style.display = "flex";
+    input.value = "";
+    input.focus();
+});
+
+// закрыть
+closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+});
+
+// клик вне окна
+modal.addEventListener("click", (e) => {
+    if (e.target === modal) {
+        modal.style.display = "none";
+    }
+});
+
+// сохранить
+saveBtn.addEventListener("click", async () => {
+
+    const newUsername = input.value.trim();
+
+    if (!newUsername) return;
+
+    const response = await fetch("/change_username", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: newUsername
+        })
+    });
+
+    if (response.ok) {
+        modal.style.display = "none";
+        location.reload();
+    } else {
+        alert("Ошибка при смене логина");
+    }
+});
+</script>
+
+</body>
+
+</html>

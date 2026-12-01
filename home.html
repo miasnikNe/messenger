@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Главная</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+ <link rel="icon" href="static/avatar.png" type="image/png">
+</head>
+
+<body>
+<header class="header">
+
+    <div class="logo">
+
+        <div class="logo-mark">⚡</div>
+
+        <span>PEWEE</span>
+
+    </div>
+
+    <button class="burger" id="burger">
+
+        ☰
+
+    </button>
+
+    <nav class="menu" id="menu">
+
+        <a href="/home">Главная</a>
+
+        <a href="/profile">Профиль</a>
+
+        <a href="#">Настройки</a>
+
+        <a href="/logout" class="logout">Выйти</a>
+
+    </nav>
+
+</header>
+<div class="card">
+
+
+
+
+
+<div style="margin-top:20px;">
+
+
+</div>
+<div class="search-container">
+
+    <input
+        type="text"
+        id="searchInput"
+        placeholder="Поиск пользователя">
+
+    <div id="searchResults"></div>
+
+</div>
+
+{% for chat in chat_users %}
+
+<a href="/chat/{{ chat.user.username }}" class="chat-item">
+
+    <img
+        src="{{ url_for('static', filename='avatars/' + chat.user.avatar) }}"
+        class="avatar">
+
+    <div class="chat-content">
+
+        <div class="chat-name">
+            {{ chat.user.username }}
+        </div>
+
+        <div class="last-message">
+            {{ chat.last_message }}
+        </div>
+
+    </div>
+
+</a>
+
+{% endfor %}
+</div>
+
+<script>
+const burger = document.getElementById("burger");
+const menu = document.getElementById("menu");
+
+burger.addEventListener("click", () => {
+    menu.classList.toggle("active");
+});
+
+
+
+const input = document.getElementById("searchInput");
+const results = document.getElementById("searchResults");
+
+input.addEventListener("input", async () => {
+
+    const text = input.value.trim();
+
+    if(text.length === 0){
+        results.innerHTML = "";
+        return;
+    }
+
+    const response = await fetch(
+        `/search_users?q=${encodeURIComponent(text)}`
+    );
+
+    const users = await response.json();
+
+    results.innerHTML = "";
+
+    users.forEach(user => {
+
+        results.innerHTML += `
+            <a
+                href="/chat/${user.username}"
+                class="search-user">
+
+                <img
+                    src="/static/avatars/${user.avatar}"
+                    class="search-avatar">
+
+                <span>${user.username}</span>
+
+            </a>
+        `;
+    });
+});
+</script>
+</body>
+</html>
+
+
+

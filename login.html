@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Вход</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="card">
+
+<h1>Вход</h1>
+
+{% for msg in get_flashed_messages() %}
+<div class="alert" >{{ msg }}</div>
+{% endfor %}
+
+<form action="/login" method="post">
+
+<input
+type="text"
+name="username"
+placeholder="Логин"
+required>
+
+<input
+type="password"
+name="password"
+placeholder="Пароль"
+required>
+
+<button>Войти</button>
+
+</form>
+
+<div class="links">
+Нет аккаунта?
+<a href="/register">Регистрация</a>
+</div>
+
+</div>
+
+</body>
+</html>
